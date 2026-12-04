@@ -26,7 +26,7 @@ export default async function NewProductsPage({
     : products;
 
   return (
-    <section className="container pt-[60px] mx-auto px-6 min-h-screen">
+    <section className="container pt-[60px] lg:pt-[77px] mx-auto px-6 min-h-screen">
       <ProductGrid title="Nuevos lanzamientos" products={filtered} />
       <Footer />
     </section>

@@ -20,7 +20,7 @@ export default async function SeasonProductsPage({
   const products = await getProductsBySeason(season);
   if (!products.length) {
     return (
-      <section className="container pt-[60px] mx-auto px-6 min-h-screen flex flex-col justify-between">
+      <section className="container pt-[60px] lg:pt-[77px] mx-auto px-6 min-h-screen flex flex-col justify-between">
         <EmptyCollection />
         <Footer />
       </section>
@@ -28,7 +28,7 @@ export default async function SeasonProductsPage({
   }
 
   return (
-    <section className="container pt-[60px] mx-auto px-6 min-h-screen">
+    <section className="container pt-[60px] lg:pt-[77px] mx-auto px-6 min-h-screen">
       <ProductGrid title={label} products={products} /> <Footer />
     </section>
   );
