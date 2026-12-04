@@ -21,7 +21,7 @@ export default async function SeasonPage({
   if (!collections.length) notFound();
 
   return (
-    <main className="pt-[67px] bg-gray-50 min-h-screen">
+    <main className="pt-[67px] lg:pt-[84px] bg-gray-50 min-h-screen">
       <section className="container mx-auto px-6 pb-16">
         <h1 className="body-01-medium uppercase tracking-tight text-text-primary-default mb-4">
           {label}{" "}

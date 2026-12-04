@@ -41,7 +41,7 @@ export default function AccountEditPage() {
   const displayEmail = session?.user?.email || "";
   const maskedPassword = displayEmail ? "********" : "";
   return (
-    <div className="container mx-auto px-6 pt-[55px] space-y-6 min-h-screen flex flex-col justify-between">
+    <div className="container mx-auto px-6 pt-[55px] lg:pt-[72px] space-y-6 min-h-screen flex flex-col justify-between">
       {" "}
       <div>
         <div className="flex flex-row items-center justify-between">

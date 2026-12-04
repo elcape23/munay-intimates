@@ -19,7 +19,7 @@ export default function RegisterPage() {
     }
   }, [session, router, returnTo]);
   return (
-    <div className="flex justify-center items-center pt-[55px] px-6">
+    <div className="flex justify-center items-center pt-[55px] lg:pt-[72px] px-6">
       <div className="w-full max-w-md">
         <div className="space-y-8">
           <div className="flex flex-row justify-between">

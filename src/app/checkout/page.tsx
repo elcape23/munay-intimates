@@ -195,7 +195,7 @@ export default function CheckoutOptionsPage() {
     shippingMethod === "Retiro de Tienda" ? 0 : shippingCost;
 
   return (
-    <section className="pt-[55px] mx-6 min-h-[calc(100vh-55px)] flex flex-col justify-between">
+    <section className="pt-[55px] lg:pt-[72px] mx-6 min-h-[calc(100vh-55px)] flex flex-col justify-between">
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <Button

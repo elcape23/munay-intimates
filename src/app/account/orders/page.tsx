@@ -34,7 +34,7 @@ export default function PurchasesPage() {
   );
 
   return (
-    <div className="container mx-auto px-6 pt-[55px] min-h-screen flex flex-col justify-between">
+    <div className="container mx-auto px-6 pt-[55px] lg:pt-[72px] min-h-screen flex flex-col justify-between">
       <div className="space-y-4 flex-grow">
         <div className="flex justify-between">
           <Button

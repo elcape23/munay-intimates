@@ -62,7 +62,7 @@ export default function EditNamePage() {
   };
 
   return (
-    <div className="container mx-auto px-6 pt-[55px] space-y-6">
+    <div className="container mx-auto px-6 pt-[55px] lg:pt-[72px] space-y-6">
       <div className="flex flex-row items-center w-full justify-between">
         <Button
           onClick={() => router.back()}
