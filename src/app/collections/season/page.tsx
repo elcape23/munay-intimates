@@ -5,7 +5,7 @@ export default async function CollectionsSeasonPage() {
   const seasons = ["invierno", "verano", "oto\u00f1o", "primavera"];
 
   return (
-    <section className="container pt-[60px] mx-auto px-6 min-h-screen">
+    <section className="container pt-[60px] lg:pt-[77px] mx-auto px-6 min-h-screen">
       <h1 className="body-01-medium uppercase tracking-tight text-text-primary-default mb-4">
         Temporadas
       </h1>

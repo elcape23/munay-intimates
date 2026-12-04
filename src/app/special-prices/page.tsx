@@ -6,7 +6,7 @@ export default async function SpecialPricesPage() {
   const products = await getSaleProductsFull(250, 250);
 
   return (
-    <section className="container pt-[60px] mx-auto px-6 min-h-screen">
+    <section className="container pt-[60px] lg:pt-[77px] mx-auto px-6 min-h-screen">
       {" "}
       <ProductGrid title="Special Prices" products={products} />
       <Footer />
