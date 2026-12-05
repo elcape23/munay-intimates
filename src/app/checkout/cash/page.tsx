@@ -118,18 +118,20 @@ export default function CheckoutCashPage() {
   }, [isLoggedIn, customer, cart]);
   if (!isLoggedIn) {
     return (
-      <section className="pt-[55px] lg:pt-[72px] mx-6">
+      <section className="page-container pt-[55px] lg:pt-[72px]">
         <h1 className="body-01-medium mb-6">Inicia sesión o crea una cuenta</h1>
-        <LoginForm
-          redirectOnSuccess={false}
-          registerReturnUrl="/checkout/cash"
-        />
+        <div className="lg:mx-auto lg:max-w-md">
+          <LoginForm
+            redirectOnSuccess={false}
+            registerReturnUrl="/checkout/cash"
+          />
+        </div>
       </section>
     );
   }
 
   return (
-    <section className="pt-[55px] lg:pt-[72px] mx-6 min-h-[100vh] flex flex-col justify-between">
+    <section className="page-container pt-[55px] lg:pt-[72px] min-h-[100vh] flex flex-col justify-between">
       <div
         className={`flex flex-col gap-3 text-left ${
           loading

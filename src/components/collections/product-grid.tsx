@@ -856,7 +856,7 @@ export function ProductGrid({
         </div>
 
         {/* --- Grilla de Productos --- */}
-        <div className="-mx-6 my-6 h-full grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-2 gap-y-5 ">
+        <div className="-mx-6 lg:mx-0 my-6 h-full grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-2 gap-y-5 ">
           {filteredAndSortedProducts.map((product) => (
             <div key={product.handle} className="h-full [&>div>a>div]:px-4">
               <ProductCard

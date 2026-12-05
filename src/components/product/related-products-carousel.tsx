@@ -25,7 +25,7 @@ export default function RelatedProductsCarousel({
         Completa tu look
       </h2>
       <div
-        className={`-m-6 flex space-x-2 overflow-x-auto snap-x snap-mandatory no-scrollbar ${
+        className={`-m-6 lg:mx-0 flex space-x-2 overflow-x-auto snap-x snap-mandatory no-scrollbar ${
           size === "small" ? "" : "[&>div>div>a>div:nth-child(2)]:pl-6"
         }`}
       >

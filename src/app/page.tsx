@@ -61,7 +61,7 @@ export default async function HomePage() {
           price: "49.99",
         }}
       />
-      <footer className="px-4">
+      <footer className="page-container">
         <Footer />
       </footer>
       <CookieBanner />

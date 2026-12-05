@@ -51,7 +51,7 @@ export const ExploreSection: React.FC<ExploreSectionProps> = ({
     <motion.section
       ref={sectionRef}
       id="explore-section"
-      className="pb-8 px-6 bg-background-primary-default"
+      className="page-container pb-8 bg-background-primary-default"
       initial={{ opacity: 0, y: 50 }}
       animate={inView ? { opacity: 1, y: 0 } : {}}
       transition={{ duration: 0.6, ease: "easeOut" }}

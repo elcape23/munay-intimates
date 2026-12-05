@@ -39,7 +39,7 @@ export default function ProductGallery({ images, productHandle }: Props) {
 
   /* ───────── Render ───────── */
   return (
-    <div className="-mx-6 relative overflow-hidden">
+    <div className="relative overflow-hidden">
       {/* Botones de acción */}
       <div className="absolute top-16 right-6 z-10 flex flex-col gap-5">
         <FavoriteButton productHandle={productHandle} />
