@@ -53,6 +53,10 @@
 }
 
 @layer components {
+  /* Ancho y padding lateral compartidos por el header y el contenido */
+  .page-container {
+    @apply mx-auto w-full max-w-[1536px] px-6 lg:px-16 xl:px-32;
+  }
   .hero-bg {
     background-image: url("/images/hero-1.webp");
     background-size: cover;

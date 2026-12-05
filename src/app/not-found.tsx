@@ -9,7 +9,7 @@ import { Footer } from "@/components/common/footer";
 export default function NotFound() {
   const [imageLoaded, setImageLoaded] = useState(false);
   return (
-    <div className="min-h-screen flex flex-col justify-between bg-background-primary-default px-6">
+    <div className="page-container min-h-screen flex flex-col justify-between bg-background-primary-default">
       <motion.div
         className="flex flex-col items-center justify-center flex-grow space-y-4 text-center"
         initial={{ opacity: 0, filter: "blur(8px)" }}

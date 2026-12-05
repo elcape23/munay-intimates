@@ -38,7 +38,7 @@ export default function EditEmailPage() {
   };
 
   return (
-    <div className="container mx-auto px-6 pt-[55px] lg:pt-[72px] space-y-6">
+    <div className="page-container pt-[55px] lg:pt-[72px] space-y-6">
       <div className="flex flex-row items-center justify-between">
         <Button
           onClick={() => router.back()}
@@ -51,7 +51,7 @@ export default function EditEmailPage() {
         </Button>
         <h1 className="body-01-medium ml-2 uppercase">Email</h1>
       </div>
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="space-y-4 lg:mx-auto lg:max-w-xl">
         <div className="relative space-y-2">
           <Input
             type="email"

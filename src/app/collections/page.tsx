@@ -41,7 +41,7 @@ export default async function CollectionsLandingPage() {
     );
 
   return (
-    <section className="container pt-[60px] lg:pt-[77px] mx-auto px-6 min-h-screen flex flex-col">
+    <section className="page-container pt-[60px] lg:pt-[77px] min-h-screen flex flex-col">
       <header className="max-w-2xl">
         <h1 className="body-01-medium uppercase tracking-tight text-text-primary-default mb-4">
           Colecciones

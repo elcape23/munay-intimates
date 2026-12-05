@@ -118,7 +118,7 @@ export default function AccountPage() {
           <p className="body-02-regular text-text-secondary-default">O</p>
           <hr className="flex-grow border-t border-border-secondary-default" />
         </div> */}
-        <div className="w-full ">
+        <div className="w-full lg:max-w-md">
           <LoginForm
             onLoginSuccess={() => router.push(returnTo || "/account")}
             redirectOnSuccess={false}
@@ -177,7 +177,7 @@ export default function AccountPage() {
 
   // 5) Render final
   return (
-    <div className="container mx-auto px-6 pt-[55px] lg:pt-[72px]  justify-between min-h-screen flex flex-col">
+    <div className="page-container pt-[55px] lg:pt-[72px]  justify-between min-h-screen flex flex-col">
       <div className="space-y-3">
         <div className="flex flex-row justify-between">
           <Button

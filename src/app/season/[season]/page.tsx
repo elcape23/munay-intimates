@@ -22,7 +22,7 @@ export default async function SeasonPage({
 
   return (
     <main className="pt-[67px] lg:pt-[84px] bg-gray-50 min-h-screen">
-      <section className="container mx-auto px-6 pb-16">
+      <section className="page-container pb-16">
         <h1 className="body-01-medium uppercase tracking-tight text-text-primary-default mb-4">
           {label}{" "}
         </h1>
@@ -39,7 +39,9 @@ export default async function SeasonPage({
           ))}
         </ul>
       </section>
-      <Footer />
+      <div className="page-container">
+        <Footer />
+      </div>
     </main>
   );
 }

@@ -195,7 +195,7 @@ export default function CheckoutOptionsPage() {
     shippingMethod === "Retiro de Tienda" ? 0 : shippingCost;
 
   return (
-    <section className="pt-[55px] lg:pt-[72px] mx-6 min-h-[calc(100vh-55px)] flex flex-col justify-between">
+    <section className="page-container pt-[55px] lg:pt-[72px] min-h-[calc(100vh-55px)] flex flex-col justify-between">
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <Button
@@ -212,7 +212,7 @@ export default function CheckoutOptionsPage() {
         <Accordion
           type="multiple"
           defaultValue={["payment", "shipping-method", "shipping"]}
-          className="space-y-6"
+          className="mx-auto w-full lg:max-w-2xl space-y-6"
         >
           <AccordionItem value="payment">
             <AccordionTrigger>Seleccionar método de pago</AccordionTrigger>
@@ -372,13 +372,15 @@ export default function CheckoutOptionsPage() {
             </AccordionContent>
           </AccordionItem>
         </Accordion>
-        <OrderSummary
-          cart={cart}
-          paymentMethod={selectedMethod}
-          shippingCost={effectiveShippingCost}
-        />
+        <div className="mx-auto w-full lg:max-w-2xl">
+          <OrderSummary
+            cart={cart}
+            paymentMethod={selectedMethod}
+            shippingCost={effectiveShippingCost}
+          />
+        </div>
       </div>
-      <div className="mt-6">
+      <div className="mx-auto w-full lg:max-w-2xl mt-6">
         <Button
           onClick={handleContinue}
           size="lg"

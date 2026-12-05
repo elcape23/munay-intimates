@@ -20,7 +20,7 @@ export default function FavoritesPage() {
 
   if (isLoading) {
     return (
-      <main className="container pt-[60px] lg:pt-[77px] mx-auto px-6 min-h-screen flex items-center justify-center">
+      <main className="page-container pt-[60px] lg:pt-[77px] min-h-screen flex items-center justify-center">
         <p className="text-center text-gray-500">
           Cargando tus productos favoritos...
         </p>
@@ -30,7 +30,7 @@ export default function FavoritesPage() {
 
   if (!favoriteProducts || favoriteProducts.length === 0) {
     return (
-      <main className="container mx-auto px-6 pt-[55px] lg:pt-[72px] min-h-screen flex flex-col justify-between">
+      <main className="page-container pt-[55px] lg:pt-[72px] min-h-screen flex flex-col justify-between">
         <div className="flex flex-row items-center justify-between gap-2 mb-4">
           <Button
             onClick={() => router.back()}
@@ -78,7 +78,7 @@ export default function FavoritesPage() {
   }
 
   return (
-    <section className="container pt-[60px] lg:pt-[77px] mx-auto px-6 min-h-screen">
+    <section className="page-container pt-[60px] lg:pt-[77px] min-h-screen">
       <ProductGrid title="FAVORITOS" products={favoriteProducts} />
       <Footer />
     </section>
