@@ -172,7 +172,7 @@ export function Navbar({
         }
       )}
     >
-      <div className="h-[55px] mx-auto grid grid-cols-[auto,1fr,auto] items-center px-6 py-3 lg:px-32 lg:h-[72px] lg:grid-cols-[auto,1fr,auto] lg:items-center lg:gap-8">
+      <div className="page-container h-[55px] grid grid-cols-[auto,1fr,auto] items-center py-3 lg:h-[72px] lg:grid-cols-[auto,1fr,auto] lg:items-center lg:gap-8">
         <div className="flex items-center gap-3 lg:gap-6">
           {/* Menú hamburguesa */}
           <Button

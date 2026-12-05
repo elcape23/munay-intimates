@@ -62,7 +62,7 @@ export default function EditNamePage() {
   };
 
   return (
-    <div className="container mx-auto px-6 pt-[55px] lg:pt-[72px] space-y-6">
+    <div className="page-container pt-[55px] lg:pt-[72px] space-y-6">
       <div className="flex flex-row items-center w-full justify-between">
         <Button
           onClick={() => router.back()}
@@ -75,7 +75,7 @@ export default function EditNamePage() {
         </Button>
         <h1 className="body-01-medium ml-2 uppercase">Nombre</h1>
       </div>
-      <form onSubmit={handleSubmit} className="space-y-6 pb-6">
+      <form onSubmit={handleSubmit} className="space-y-6 pb-6 lg:mx-auto lg:max-w-xl">
         <Input
           placeholder="Nombre"
           value={firstName}
@@ -89,7 +89,7 @@ export default function EditNamePage() {
       </form>
       <Button
         type="submit"
-        className="w-full"
+        className="w-full lg:flex lg:mx-auto lg:max-w-xl"
         disabled={isSaving}
         data-clarity-label="Guardar nombre"
       >

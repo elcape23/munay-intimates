@@ -11,7 +11,7 @@ export default function AddressesPage() {
   const router = useRouter();
 
   return (
-    <div className="container mx-auto px-6 pt-[55px] lg:pt-[72px] min-h-screen flex flex-col justify-between">
+    <div className="page-container pt-[55px] lg:pt-[72px] min-h-screen flex flex-col justify-between">
       <div className="flex justify-between">
         <Button
           onClick={() => router.back()}

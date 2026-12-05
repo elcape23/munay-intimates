@@ -26,7 +26,7 @@ export default function LegalPage() {
   }, []);
 
   return (
-    <div className="container mx-auto px-6 pt-[55px] lg:pt-[72px] pb-10 space-y-8">
+    <div className="page-container pt-[55px] lg:pt-[72px] pb-10 space-y-8">
       <div className="flex items-center gap-2">
         <Button
           onClick={() => router.back()}

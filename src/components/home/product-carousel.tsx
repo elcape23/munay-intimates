@@ -103,12 +103,12 @@ export function ProductCarousel({ title, data }: Props) {
   return (
     <motion.section
       ref={sectionRef}
-      className="mt-6 lg:px-32"
+      className="page-container max-lg:px-0 mt-6"
       initial={{ opacity: 0, y: 50 }}
       animate={inView ? { opacity: 1, y: 0 } : {}}
       transition={{ duration: 0.6, ease: "easeOut" }}
     >
-      <div className="flex items-center justify-between pl-6 mb-3">
+      <div className="flex items-center justify-between pl-6 lg:pl-0 mb-3">
         <h2 className="heading-06-medium text-left">{title}</h2>
         <div className="flex gap-2">
           <button

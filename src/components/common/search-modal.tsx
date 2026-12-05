@@ -161,12 +161,12 @@ export function SearchModal() {
                     exit={{ opacity: 0, filter: "blur(8px)" }}
                     transition={{ duration: 1.0 }}
                   >
-                    <form onSubmit={handleSubmit} className="flex gap-2">
+                    <form onSubmit={handleSubmit} className="page-container flex gap-2">
                       <Input
                         autoFocus
                         placeholder="Que estás buscando?"
                         value={query}
-                        className="text-center mx-6"
+                        className="text-center"
                         onChange={(e) => setQuery(e.target.value)}
                       />
                     </form>
@@ -198,7 +198,7 @@ export function SearchModal() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: 80 }}
                     transition={{ duration: 1.2, ease: "easeOut" }}
-                    className="mx-6 items-start pb-12"
+                    className="page-container items-start pb-12"
                   >
                     <RelatedProductsCarousel
                       products={suggestions}
