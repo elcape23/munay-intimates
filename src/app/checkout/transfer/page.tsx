@@ -13,6 +13,7 @@ import { LoadingSpinner } from "@/components/common/loading-spinner";
 import { trackPurchase } from "@/lib/analytics";
 import { trackClarityEvent } from "@/lib/clarity";
 import { fetchJson } from "@/lib/api-client";
+import { WHATSAPP_URL } from "@/lib/constants";
 
 export default function CheckoutTransferPage() {
   const router = useRouter();
@@ -136,7 +137,7 @@ export default function CheckoutTransferPage() {
   }, [isLoggedIn, cart, customer]);
   if (!isLoggedIn) {
     return (
-      <section className="page-container pt-[55px] lg:pt-[72px]">
+      <section className="page-container pt-[55px] lg:pt-[140px]">
         <h1 className="body-01-medium mb-6">Inicia sesión o crea una cuenta</h1>
         <div className="lg:mx-auto lg:max-w-md">
           <LoginForm
@@ -149,7 +150,7 @@ export default function CheckoutTransferPage() {
   }
 
   return (
-    <section className="page-container pt-[55px] lg:pt-[72px] min-h-[100vh] mb-12 flex flex-col justify-between">
+    <section className="page-container pt-[55px] lg:pt-[140px] min-h-[100vh] mb-12 flex flex-col justify-between">
       <div
         className={`flex flex-col gap-3 text-left ${
           loading
@@ -206,7 +207,7 @@ export default function CheckoutTransferPage() {
         >
           {" "}
           <a
-            href="https://wa.me/5493813638914"
+            href={WHATSAPP_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center gap-2"

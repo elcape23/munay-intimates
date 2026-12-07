@@ -69,7 +69,7 @@ export const NoClipSection: React.FC<NoClipSectionProps> = ({
       <div className="">
         <div
           ref={containerRef}
-          className="flex w-full overflow-x-auto snap-x snap-mandatory no-scrollbar space-x-3 scroll-smooth md:grid md:grid-cols-3 md:gap-6 md:space-x-0 md:overflow-visible md:snap-none"
+          className="flex w-full overflow-x-auto snap-x snap-mandatory no-scrollbar space-x-3 scroll-smooth md:grid md:grid-cols-3 md:gap-6 lg:px-[var(--rail)] md:space-x-0 md:overflow-visible md:snap-none"
         >
           {images.map((src, idx) => (
             <Link

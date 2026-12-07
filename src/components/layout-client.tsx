@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Navbar } from "@/components/common/nav-bar";
+import { DesktopHeader } from "@/components/common/desktop-header";
 import { SideMenu } from "@/components/common/side-menu";
 import { SearchModal } from "@/components/common/search-modal";
 import { IntroLogo } from "@/components/intro-logo";
@@ -55,6 +56,7 @@ export function LayoutClient({ children }: { children: React.ReactNode }) {
       {!introShown && <IntroLogo onComplete={handleIntroComplete} />}
       {introLoaded && <TopBanner />}
       {introLoaded && <Navbar />}
+      {introLoaded && <DesktopHeader />}
       <SideMenu />
       <SearchModal />
       <main>{children}</main>
