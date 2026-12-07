@@ -196,7 +196,26 @@ export function HeroSection({
   }, []);
 
   return (
-    <section ref={sectionRef} className="relative w-full overflow-hidden">
+    <section
+      ref={sectionRef}
+      id="hero"
+      className="relative w-full overflow-hidden"
+    >
+      {/* Logo grande sobre el hero (solo desktop) */}
+      {introDone && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.6, ease: "easeOut", delay: 0.3 }}
+          className="pointer-events-none absolute right-8 top-[45%] z-20 hidden lg:block"
+        >
+          <img
+            src="/munay-wordmark-white.svg"
+            alt=""
+            className="h-auto w-[32vw]"
+          />
+        </motion.div>
+      )}
       {/* Contenedor deslizante */}
       <div
         ref={sliderRef}

@@ -42,7 +42,7 @@ export default async function CollectionPage({
 
   if (products.length === 0) {
     return (
-      <section className="page-container pt-[60px] lg:pt-[77px] min-h-screen flex flex-col justify-between">
+      <section className="page-container pt-[60px] lg:pt-[140px] min-h-screen flex flex-col justify-between">
         <EmptyCollection />
         <Footer />
       </section>
@@ -50,7 +50,7 @@ export default async function CollectionPage({
   }
 
   return (
-    <section className="page-container pt-[60px] lg:pt-[77px] min-h-screen">
+    <section className="page-container pt-[60px] lg:pt-[140px] min-h-screen">
       <ProductGrid
         title={collection.title}
         products={products}

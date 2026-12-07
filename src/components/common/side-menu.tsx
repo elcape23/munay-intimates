@@ -96,7 +96,7 @@ export function SideMenu() {
     <Transition show={isMenuOpen} as={Fragment}>
       <Dialog
         as="div"
-        className="relative z-[60] lg:hidden"
+        className="relative z-[60]"
         onClose={closeMenu}
       >
         {/* --- Overlay --- */}
@@ -122,7 +122,7 @@ export function SideMenu() {
           leaveFrom="translate-x-0"
           leaveTo="-translate-x-full"
         >
-          <Dialog.Panel className="fixed inset-y-0 px-6 pb-[52px] left-0 w-[90%] max-w-full bg-background-primary-default flex flex-col h-full gap-10 z-[60]">
+          <Dialog.Panel className="fixed inset-y-0 px-6 pb-[52px] left-0 w-[90%] max-w-full lg:w-[420px] bg-background-primary-default flex flex-col h-full gap-10 z-[60]">
             {/* Header */}
             <div className="flex items-center justify-between py-3">
               <Link href="/" onClick={closeMenu} aria-label="Inicio">

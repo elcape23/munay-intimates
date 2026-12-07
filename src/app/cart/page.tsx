@@ -97,7 +97,7 @@ export default function CartPage() {
             <LoadingSpinner />
           </div>
         )}
-        <section className="page-container pt-[55px] lg:pt-[72px] justify-between min-h-screen flex flex-col">
+        <section className="page-container pt-[55px] lg:pt-[140px] justify-between min-h-screen flex flex-col">
           <div className="flex items-center justify-between">
             <Button
               onClick={() => window.history.back()}
@@ -180,7 +180,7 @@ export default function CartPage() {
           <LoadingSpinner />
         </div>
       )}
-      <section className="page-container mt-[55px] lg:mt-[72px]">
+      <section className="page-container mt-[55px] lg:mt-[140px]">
         {/* — HEADER: flecha  título */}
         <div className="flex items-center justify-between">
           <Button

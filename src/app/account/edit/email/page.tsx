@@ -38,7 +38,7 @@ export default function EditEmailPage() {
   };
 
   return (
-    <div className="page-container pt-[55px] lg:pt-[72px] space-y-6">
+    <div className="page-container pt-[55px] lg:pt-[140px] space-y-6">
       <div className="flex flex-row items-center justify-between">
         <Button
           onClick={() => router.back()}

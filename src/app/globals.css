@@ -54,8 +54,24 @@
 
 @layer components {
   /* Ancho y padding lateral compartidos por el header y el contenido */
+  /* Ancho de las columnas laterales en desktop (menú/filtros a la
+     izquierda, carrito/cuenta/ayuda a la derecha). El contenido queda
+     entre ambas. */
+  :root {
+    --rail: 0px;
+  }
+  @media (min-width: 1024px) {
+    :root {
+      --rail: 160px;
+    }
+  }
+  @media (min-width: 1280px) {
+    :root {
+      --rail: 210px;
+    }
+  }
   .page-container {
-    @apply mx-auto w-full max-w-[1536px] px-6 lg:px-16 xl:px-32;
+    @apply mx-auto w-full px-6 lg:px-[var(--rail)];
   }
   .hero-bg {
     background-image: url("/images/hero-1.webp");

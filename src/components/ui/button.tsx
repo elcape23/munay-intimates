@@ -22,6 +22,8 @@ const buttonVariants = cva(
           "border border-border-primary-default bg-transparent text-text-primary-default hover:bg-accent hover:text-accent-foreground",
         ghost: "hover:accent hover:text-accent-foreground",
         link: "text-text-primary-default underline-offset-2 text-decoration: underline hover:underline-0",
+        // Links del marco de desktop: texto en mayúsculas, sin fondo ni padding
+        nav: "bg-transparent body-02-regular uppercase tracking-wide transition-opacity hover:opacity-60",
       },
       size: {
         // Ahora, cada size define su propia tipografía sin conflictos.

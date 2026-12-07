@@ -7,6 +7,7 @@ import { motion } from "framer-motion";
 import { ShopifyProduct, ShopifyMetafield } from "@/lib/shopify";
 import { ChevronLeftIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import { Button } from "@/components/ui/button";
+import { CountBadge } from "@/components/ui/count-badge";
 import { Slider } from "@/components/ui/slider";
 import {
   Select,
@@ -68,6 +69,8 @@ export function ProductGrid({
   const [activeFilters, setActiveFilters] = useState<string[]>([]);
   const [sortMethod, setSortMethod] = useState("default");
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
+  // Columnas de la grilla en desktop (selector "Vista")
+  const [desktopColumns, setDesktopColumns] = useState<2 | 4>(4);
   const [priceFilterRange, setPriceFilterRange] = useState<[number, number]>([
     0, 0,
   ]);
@@ -768,13 +771,55 @@ export function ProductGrid({
           </div>
         </div>
       </div>
+      {/* --- Columna izquierda (solo desktop) --- */}
+      <aside className="fixed bottom-8 left-8 top-[189px] z-30 hidden w-[calc(var(--rail)-48px)] flex-col justify-between lg:flex">
+        <div className="space-y-8">
+          <h1 className="body-02-semibold uppercase tracking-wide text-text-primary-default">
+            {title}
+          </h1>
+          <Button
+            variant="nav"
+            size="text"
+            onClick={() => setIsFilterModalOpen(true)}
+            className="gap-2 text-text-primary-default"
+            data-clarity-label="Abrir filtros (desktop)"
+          >
+            Filtros
+            {activeFilterCount > 0 && <CountBadge count={activeFilterCount} />}
+          </Button>
+        </div>
+        <div className="space-y-3">
+          <p className="body-02-regular uppercase tracking-wide text-text-primary-default">
+            Vista
+          </p>
+          <div className="flex gap-4">
+            {([2, 4] as const).map((cols) => (
+              <Button
+                key={cols}
+                variant="nav"
+                size="text"
+                onClick={() => setDesktopColumns(cols)}
+                aria-pressed={desktopColumns === cols}
+                aria-label={`Ver ${cols} productos por fila`}
+                className={
+                  desktopColumns === cols
+                    ? "text-text-primary-default underline underline-offset-4"
+                    : "text-text-secondary-default"
+                }
+              >
+                {cols}
+              </Button>
+            ))}
+          </div>
+        </div>
+      </aside>
       <motion.div
         initial={{ opacity: 0, y: 50 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, ease: "easeOut" }}
       >
-        {/* Título renderizado aquí */}
-        <div className="flex flex-row justify-between">
+        {/* Título renderizado aquí (en desktop va en la columna izquierda) */}
+        <div className="flex flex-row justify-between lg:hidden">
           <div className="flex flex-row items-center gap-2">
             {gridLoaded ? (
               <>
@@ -821,7 +866,7 @@ export function ProductGrid({
         </div>
 
         {/* --- Barra de Filtros y Ordenamiento --- */}
-        <div className="space-y-4">
+        <div className="space-y-4 lg:hidden">
           {Object.entries(primaryFilterGroup).map(([groupName, tags]) => (
             <div key={groupName}>
               <div className="flex flex-nowrap gap-2 mt-5 overflow-x-auto no-scrollbar">
@@ -859,7 +904,11 @@ export function ProductGrid({
         </div>
 
         {/* --- Grilla de Productos --- */}
-        <div className="-mx-6 lg:mx-0 my-6 h-full grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-2 gap-y-5 ">
+        <div
+          className={`-mx-6 lg:mx-0 my-6 lg:mt-0 h-full grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 gap-x-2 gap-y-5 ${
+            desktopColumns === 2 ? "lg:grid-cols-2" : "lg:grid-cols-4"
+          }`}
+        >
           {filteredAndSortedProducts.map((product) => (
             <div key={product.handle} className="h-full [&>div>a>div]:px-4">
               <ProductCard

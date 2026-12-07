@@ -177,7 +177,7 @@ export default function AccountPage() {
 
   // 5) Render final
   return (
-    <div className="page-container pt-[55px] lg:pt-[72px]  justify-between min-h-screen flex flex-col">
+    <div className="page-container pt-[55px] lg:pt-[140px]  justify-between min-h-screen flex flex-col">
       <div className="space-y-3">
         <div className="flex flex-row justify-between">
           <Button

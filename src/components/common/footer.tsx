@@ -6,6 +6,7 @@ import {
   faInstagram,
 } from "@fortawesome/free-brands-svg-icons";
 import Link from "next/link";
+import { WHATSAPP_URL } from "@/lib/constants";
 
 export const Footer: React.FC = () => (
   <footer className="py-2 bg-background-primary-default">
@@ -33,7 +34,7 @@ export const Footer: React.FC = () => (
           />
         </Link>
         <Link
-          href="https://wa.me/5493813638914"
+          href={WHATSAPP_URL}
           target="_blank"
           rel="noopener noreferrer"
         >
