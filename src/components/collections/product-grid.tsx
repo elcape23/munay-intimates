@@ -2,7 +2,7 @@
 
 "use client";
 
-import { useState, useMemo, useEffect, useRef } from "react";
+import { useState, useMemo, useEffect, useRef, type CSSProperties } from "react";
 import { motion } from "framer-motion";
 import { ShopifyProduct, ShopifyMetafield } from "@/lib/shopify";
 import { ChevronLeftIcon, XMarkIcon } from "@heroicons/react/24/outline";
@@ -22,7 +22,7 @@ import {
   extractColorVariants,
   sortProductsByAvailability,
 } from "@/lib/product-helpers";
-import { COLOR_MAP } from "@/lib/color-map";
+import { COLOR_MAP, getColorStyle } from "@/lib/color-map";
 import { slugify } from "@/lib/utils";
 import { trackClarityEvent } from "@/lib/clarity";
 import { useRouter } from "next/navigation";
@@ -545,29 +545,32 @@ export function ProductGrid({
   }, [gridLoaded, imagesLoaded, visibleProductCount]);
 
   const activeFilterCount = activeFilters.length;
+  const primaryGroupCount = Object.keys(primaryFilterGroup).length;
 
   return (
     <div className="relative">
       <div
-        className={`fixed inset-0 z-50 flex justify-center items-end ${
+        className={`fixed inset-0 z-50 flex justify-center items-end lg:items-stretch lg:justify-end ${
           isFilterModalOpen ? "" : "pointer-events-none"
         }`}
       >
         <div
           onClick={() => setIsFilterModalOpen(false)}
-          className={`fixed inset-0 bg-black transition-opacity duration-300 ${
+          className={`fixed inset-0 bg-black lg:bg-transparent transition-opacity duration-300 ${
             isFilterModalOpen ? "opacity-50" : "opacity-0"
           }`}
         />
         <div
-          className={`relative py-10 px-6 bg-background-primary-default space-y-10 w-full transition-transform duration-300 transform ${
-            isFilterModalOpen ? "translate-y-0" : "translate-y-full"
+          className={`relative py-10 px-6 bg-background-primary-default space-y-10 w-full transition-transform duration-300 transform lg:flex lg:h-full lg:w-[460px] lg:flex-col lg:space-y-0 lg:gap-10 lg:px-8 lg:py-8 lg:shadow-[-1px_0_0_0_rgba(0,0,0,0.08)] ${
+            isFilterModalOpen
+              ? "translate-y-0 lg:translate-x-0"
+              : "translate-y-full lg:translate-y-0 lg:translate-x-full"
           }`}
         >
-          <div className="flex justify-between items-center">
+          <div className="flex justify-between items-center lg:justify-end">
             <Button
               onClick={() => setActiveFilters([])}
-              className="body-02-regular text-text-secondary-default uppercase hover:underline"
+              className="body-02-regular text-text-secondary-default uppercase hover:underline lg:hidden"
               variant="ghost"
               size="text"
               data-clarity-label="Limpiar filtros"
@@ -583,16 +586,101 @@ export function ProductGrid({
               <XMarkIcon className="h-6 w-6" />
             </Button>
           </div>
-          <div className="space-y-10 max-h-[60vh] overflow-y-auto">
+          {/* En desktop scrollea todo el contenido (incluido Precio) */}
+          <div className="space-y-10 lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
+          <div className="space-y-10 max-h-[60vh] overflow-y-auto lg:max-h-none lg:overflow-visible">
+            {/* Chips de categoría (los mismos que arriba de la grilla) */}
+            {Object.entries(primaryFilterGroup).map(([groupName, tags]) => (
+              <div
+                key={groupName}
+                className="space-y-3 lg:flex lg:flex-row lg:items-start lg:gap-6 lg:space-y-0"
+              >
+                <h3 className="body-02-regular uppercase text-text-primary-default lg:w-32 lg:shrink-0">
+                  <SectionNumber n={1} />
+                  Categoría
+                </h3>
+                <DesktopOptionList
+                  options={tags.map((tag) => ({
+                    key: tag,
+                    label: tag.split(":")[1].trim(),
+                  }))}
+                  isActive={(key) => activeFilters.includes(key)}
+                  onToggle={handleFilterToggle}
+                />
+                <div className="flex flex-wrap gap-2 lg:hidden">
+                  {tags.map((tag) => (
+                    <Button
+                      key={tag}
+                      onClick={() => handleFilterToggle(tag)}
+                      className={`px-3 py-1 border rounded-full transition-colors ${
+                        activeFilters.includes(tag)
+                          ? "body-02-semibold text-text-primary-default border-border-primary-default"
+                          : "body-02-regular text-text-secondary-default border-border-secondary-default"
+                      }`}
+                      variant="outline"
+                      size="lg"
+                      data-clarity-label={`Filtrar por ${tag.split(":")[1].trim()}`}
+                    >
+                      {tag.split(":")[1].trim()}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+            ))}
             {Object.keys(modalFilterGroups).length > 0 ? (
-              Object.entries(modalFilterGroups).map(([groupName, values]) => (
+              Object.entries(modalFilterGroups).map(([groupName, values], i) => (
                 <div
                   key={groupName}
-                  className="space-y-2 flex flex-row justify-between items-center gap-20"
+                  className={`space-y-2 flex flex-row justify-between items-center gap-20 lg:items-start lg:justify-start lg:gap-6 lg:space-y-0 ${
+                    groupName === "Estación" ? "lg:hidden" : ""
+                  }`}
                 >
-                  <h3 className="body-02-regular uppercase text-text-primary-default">
+                  <h3 className="body-02-regular uppercase text-text-primary-default lg:w-32 lg:shrink-0">
+                    <SectionNumber n={i + 1 + primaryGroupCount} />
                     {groupName}
                   </h3>
+                  <DesktopOptionList
+                    options={values.map((filterString) => {
+                      const value = filterString.split(":")[1].trim();
+                      if (groupName === "Color") {
+                        return {
+                          key: filterString,
+                          label: colorName(value),
+                          swatch: value.startsWith("#")
+                            ? { backgroundColor: value }
+                            : getColorStyle(value),
+                        };
+                      }
+                      return {
+                        key: filterString,
+                        label:
+                          groupName === "Talle"
+                            ? formatSizeLabel(value)
+                            : value,
+                      };
+                    })}
+                    isActive={(key) =>
+                      groupName === "Estación" && showSeasonFilters
+                        ? activeSeason === key.split(":")[1].trim()
+                        : activeFilters.includes(key)
+                    }
+                    onToggle={(key) => {
+                      if (groupName === "Estación" && showSeasonFilters) {
+                        const season = key.split(":")[1].trim();
+                        handleSeasonChange(
+                          activeSeason === season ? "" : season
+                        );
+                      } else {
+                        handleFilterToggle(key);
+                      }
+                    }}
+                    limit={groupName === "Color" ? 10 : undefined}
+                  />
+                  <div
+                    className={`lg:hidden ${
+                      groupName === "Estación" ? "w-full" : ""
+                    }`}
+                  >
                   {groupName === "Color" ? (
                     <div className="flex flex-wrap gap-2 pr-[2px]">
                       {values.map((filterString) => {
@@ -711,14 +799,24 @@ export function ProductGrid({
                       ))}
                     </div>
                   )}
+                  </div>
                 </div>
               ))
             ) : (
               <p className="text-gray-500">No hay filtros disponibles.</p>
             )}
           </div>
-          <div className="flex flex-row gap-20">
-            <h3 className="body-02-regular uppercase text-text-primary-default">
+          <div className="flex flex-row gap-20 lg:gap-6">
+            <h3 className="body-02-regular uppercase text-text-primary-default lg:w-32 lg:shrink-0">
+              <SectionNumber
+                n={
+                  primaryGroupCount +
+                  Object.keys(modalFilterGroups).filter(
+                    (g) => g !== "Estación"
+                  ).length +
+                  1
+                }
+              />
               Precio
             </h3>
             <div className="flex flex-col gap-2 w-full">
@@ -758,7 +856,8 @@ export function ProductGrid({
               </div>
             </div>
           </div>
-          <div className="flex justify-between items-center pt-10">
+          </div>
+          <div className="flex justify-between items-center pt-10 lg:!mt-auto lg:flex-col lg:gap-3 lg:pt-0">
             <Button
               onClick={() => setIsFilterModalOpen(false)}
               className="w-full hover:bg-background-fill-neutral-hover transition-colors"
@@ -768,6 +867,17 @@ export function ProductGrid({
             >
               Ver {filteredAndSortedProducts.length} productos
             </Button>
+            {activeFilterCount > 0 && (
+              <Button
+                onClick={() => setActiveFilters([])}
+                className="hidden w-full uppercase transition-opacity hover:opacity-60 lg:flex"
+                variant="ghost"
+                size="lg"
+                data-clarity-label="Limpiar filtros"
+              >
+                Limpiar filtros
+              </Button>
+            )}
           </div>
         </div>
       </div>
@@ -963,5 +1073,91 @@ export function ProductGrid({
         )}
       </motion.div>
     </div>
+  );
+}
+
+/** Numeración de secciones del panel de filtros en desktop: "|01|" */
+function SectionNumber({ n }: { n: number }) {
+  return (
+    <span className="mr-2 hidden tracking-wide text-text-secondary-default lg:inline">
+      |{String(n).padStart(2, "0")}|
+    </span>
+  );
+}
+
+/** Nombre a mostrar de un color: los hex se traducen con COLOR_MAP */
+function colorName(value: string): string {
+  if (!value.startsWith("#")) return value;
+  const match = Object.entries(COLOR_MAP).find(
+    ([, hex]) => hex.toLowerCase().slice(0, 7) === value.toLowerCase().slice(0, 7)
+  );
+  return match ? match[0] : value;
+}
+
+type DesktopOption = {
+  key: string;
+  label: string;
+  swatch?: CSSProperties;
+};
+
+/**
+ * Opciones de un filtro en el panel de desktop: una por línea. Con `limit`,
+ * muestra las primeras y un botón "Ver más" para el resto.
+ */
+function DesktopOptionList({
+  options,
+  isActive,
+  onToggle,
+  limit,
+}: {
+  options: DesktopOption[];
+  isActive: (key: string) => boolean;
+  onToggle: (key: string) => void;
+  limit?: number;
+}) {
+  const [expanded, setExpanded] = useState(false);
+  const visible =
+    limit && !expanded ? options.slice(0, limit) : options;
+  return (
+    <ul className="hidden flex-col items-start gap-3 lg:flex">
+      {visible.map((option) => {
+        const active = isActive(option.key);
+        return (
+          <li key={option.key}>
+            <button
+              type="button"
+              onClick={() => onToggle(option.key)}
+              aria-pressed={active}
+              className={`flex items-center gap-3 body-02-regular uppercase transition-colors ${
+                active
+                  ? "text-text-primary-default underline underline-offset-4"
+                  : "text-text-secondary-default hover:text-text-primary-default"
+              }`}
+              data-clarity-label={`Filtrar por ${option.label}`}
+            >
+              {option.swatch && (
+                <span
+                  className="h-3 w-3 shrink-0 border border-border-secondary-default"
+                  style={option.swatch}
+                />
+              )}
+              {option.label}
+            </button>
+          </li>
+        );
+      })}
+      {limit && options.length > limit && (
+        <li>
+          <button
+            type="button"
+            onClick={() => setExpanded((v) => !v)}
+            className="body-02-regular uppercase text-text-primary-default underline-offset-4 hover:underline"
+            data-clarity-label={expanded ? "Ver menos colores" : "Ver más colores"}
+          >
+            {expanded ? "Ver menos" : "Ver más"}
+          </button>
+        </li>
+      )}
+    </ul>
   );
 }
