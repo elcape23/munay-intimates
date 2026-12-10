@@ -8,6 +8,10 @@ const styleHeaders = [
 const nextConfig = {
   // Añadimos esta configuración para las imágenes
   images: {
+    // Las imágenes se piden directo a Shopify (ver src/lib/image-loader.ts)
+    // en lugar de pasar por el optimizador de Vercel
+    loader: "custom",
+    loaderFile: "./src/lib/image-loader.ts",
     remotePatterns: [
       {
         protocol: "https",
