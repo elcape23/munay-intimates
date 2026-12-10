@@ -1901,6 +1901,57 @@ export async function getCollectionByHandle(
   }
 }
 
+/**
+ * Devuelve los tags de todos los productos de una colección (sin importar la
+ * paginación de la grilla), para armar los chips de filtros completos desde
+ * el primer render.
+ */
+export async function getCollectionProductTags(
+  handle: string
+): Promise<string[]> {
+  const query = gql`
+    query GetCollectionProductTags($handle: String!, $cursor: String) {
+      collection(handle: $handle) {
+        products(first: 250, after: $cursor) {
+          pageInfo {
+            hasNextPage
+            endCursor
+          }
+          nodes {
+            tags
+          }
+        }
+      }
+    }
+  `;
+  const tags = new Set<string>();
+  let cursor: string | null = null;
+  try {
+    // Máximo 4 páginas (1000 productos) para acotar el costo
+    for (let page = 0; page < 4; page++) {
+      const response: {
+        collection: {
+          products: {
+            pageInfo: { hasNextPage: boolean; endCursor: string | null };
+            nodes: { tags: string[] }[];
+          };
+        } | null;
+      } = await shopifyFetch({ query, variables: { handle, cursor } });
+      const products = response.collection?.products;
+      if (!products) break;
+      products.nodes.forEach((node) => node.tags?.forEach((t) => tags.add(t)));
+      if (!products.pageInfo.hasNextPage) break;
+      cursor = products.pageInfo.endCursor;
+    }
+  } catch (error) {
+    console.error(
+      `No se pudieron obtener los tags de la colección: ${handle}`,
+      error
+    );
+  }
+  return Array.from(tags);
+}
+
 // --- Funciones de Carrito ---
 export async function createCart(): Promise<ShopifyCart> {
   const query = gql`

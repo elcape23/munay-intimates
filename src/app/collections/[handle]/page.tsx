@@ -1,6 +1,9 @@
 // src/app/(pages)/collections/[handle]/page.tsx
 
-import { getCollectionByHandle } from "@/lib/shopify";
+import {
+  getCollectionByHandle,
+  getCollectionProductTags,
+} from "@/lib/shopify";
 import { notFound, redirect } from "next/navigation";
 import { ProductGrid } from "@/components/collections/product-grid";
 import { Footer } from "@/components/common/footer";
@@ -24,7 +27,10 @@ export default async function CollectionPage({
     redirect(`/collections/${normalizedHandle}`);
   }
 
-  const collection = await getCollectionByHandle(normalizedHandle, 16);
+  const [collection, filterTags] = await Promise.all([
+    getCollectionByHandle(normalizedHandle, 16),
+    getCollectionProductTags(normalizedHandle),
+  ]);
   if (!collection) {
     notFound();
   }
@@ -50,6 +56,7 @@ export default async function CollectionPage({
         products={products}
         pageInfo={pageInfo}
         handle={collection.handle}
+        filterTags={filterTags}
       />{" "}
       <Footer />
     </section>

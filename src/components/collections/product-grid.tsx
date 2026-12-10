@@ -50,6 +50,8 @@ type ProductGridProps = {
   products: ShopifyProduct[];
   pageInfo?: { hasNextPage: boolean; endCursor: string | null };
   handle?: string;
+  /** Tags de todos los productos de la colección, para los chips de filtros */
+  filterTags?: string[];
 };
 
 export function ProductGrid({
@@ -57,6 +59,7 @@ export function ProductGrid({
   products,
   pageInfo,
   handle,
+  filterTags,
 }: ProductGridProps) {
   const [items, setItems] = useState<ShopifyProduct[]>(() =>
     sortProductsByAvailability(products)
@@ -138,26 +141,30 @@ export function ProductGrid({
         }
         return false;
       };
-      items.forEach((product) => {
-        // 1. Procesa las etiquetas (tags) para los filtros principales
-        product.tags?.forEach((tag) => {
-          const parts = tag.split(":");
-          if (
-            parts.length === 2 &&
-            ["subcategoría", "subcategoria", "subcategory"].includes(
-              parts[0].trim().toLowerCase()
-            )
-          ) {
-            if (!showSeasonFilters && isWinterSummerTag(tag)) {
-              return;
-            }
-            const groupName = parts[0].trim();
-            if (!primary[groupName]) {
-              primary[groupName] = new Set();
-            }
-            primary[groupName].add(tag);
+      // 1. Filtros principales (chips) a partir de los tags
+      const addPrimaryTag = (tag: string) => {
+        const parts = tag.split(":");
+        if (
+          parts.length === 2 &&
+          ["subcategoría", "subcategoria", "subcategory"].includes(
+            parts[0].trim().toLowerCase()
+          )
+        ) {
+          if (!showSeasonFilters && isWinterSummerTag(tag)) {
+            return;
           }
-        });
+          const groupName = parts[0].trim();
+          if (!primary[groupName]) {
+            primary[groupName] = new Set();
+          }
+          primary[groupName].add(tag);
+        }
+      };
+      // Tags de toda la colección: los chips aparecen completos aunque la
+      // grilla todavía no haya cargado todas las páginas de productos
+      filterTags?.forEach(addPrimaryTag);
+      items.forEach((product) => {
+        product.tags?.forEach(addPrimaryTag);
 
         // 2. Procesa el metacampo o la opción de producto para Color
         const groupNameColor = "Color";
@@ -296,7 +303,7 @@ export function ProductGrid({
         minPrice,
         maxPrice,
       };
-    }, [items, showSeasonFilters]);
+    }, [items, showSeasonFilters, filterTags]);
   const safeMinPrice = Number.isFinite(minPrice) ? minPrice : 0;
   const safeMaxPrice = Number.isFinite(maxPrice) ? maxPrice : safeMinPrice;
   useEffect(() => {
@@ -818,38 +825,34 @@ export function ProductGrid({
           {Object.entries(primaryFilterGroup).map(([groupName, tags]) => (
             <div key={groupName}>
               <div className="flex flex-nowrap gap-2 mt-5 overflow-x-auto no-scrollbar">
-                {gridLoaded
-                  ? (() => {
-                      const orderedTags = [...tags];
-                      activeFilters.forEach((f) => {
-                        const idx = orderedTags.indexOf(f);
-                        if (idx > -1) {
-                          orderedTags.splice(idx, 1);
-                          orderedTags.unshift(f);
-                        }
-                      });
-                      return orderedTags.map((tag) => (
-                        <Button
-                          key={tag}
-                          onClick={() => handleFilterToggle(tag)}
-                          className={`px-3 py-1 border rounded-full  transition-colors ${
-                            activeFilters.includes(tag)
-                              ? "body-02-semibold text-text-primary-default border-border-primary-default"
-                              : "body-02-regular text-text-secondary-default border-border-secondary-default hover:"
-                          }`}
-                          variant="outline"
-                          size="lg"
-                          data-clarity-label={`Filtrar por ${tag
-                            .split(":")[1]
-                            .trim()}`}
-                        >
-                          {tag.split(":")[1].trim()}
-                        </Button>
-                      ));
-                    })()
-                  : tags.map((tag, idx) => (
-                      <Skeleton key={idx} className="h-6 w-20" />
-                    ))}
+                {(() => {
+                  const orderedTags = [...tags];
+                  activeFilters.forEach((f) => {
+                    const idx = orderedTags.indexOf(f);
+                    if (idx > -1) {
+                      orderedTags.splice(idx, 1);
+                      orderedTags.unshift(f);
+                    }
+                  });
+                  return orderedTags.map((tag) => (
+                    <Button
+                      key={tag}
+                      onClick={() => handleFilterToggle(tag)}
+                      className={`px-3 py-1 border rounded-full  transition-colors ${
+                        activeFilters.includes(tag)
+                          ? "body-02-semibold text-text-primary-default border-border-primary-default"
+                          : "body-02-regular text-text-secondary-default border-border-secondary-default hover:"
+                      }`}
+                      variant="outline"
+                      size="lg"
+                      data-clarity-label={`Filtrar por ${tag
+                        .split(":")[1]
+                        .trim()}`}
+                    >
+                      {tag.split(":")[1].trim()}
+                    </Button>
+                  ));
+                })()}
               </div>
             </div>
           ))}
