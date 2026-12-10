@@ -230,14 +230,9 @@ export function ProductCard({
               </div>
               {/* Precio efectivo o transferencia */}
               {priceNum > 0 && (
-                <div className="flex flex-col items-start gap-1">
-                  <span className="bg-background-fill-danger-default px-1 body-01-medium text-text-primary-invert">
-                    ${cashPrice}
-                  </span>
-                  <span className="body-02-regular text-text-danger-default">
-                    Efectivo o Transf.
-                  </span>
-                </div>
+                <p className="pt-2 body-02-regular text-text-secondary-default">
+                  ${cashPrice} en efectivo o transferencia
+                </p>
               )}
             </>
           )}
