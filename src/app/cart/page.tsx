@@ -235,12 +235,12 @@ export default function CartPage() {
           </div>
         </div>
       </section>
-      <div className="fixed bottom-0 left-0 w-screen h-auto bg-background-primary-default border-t border-border-secondary-default z-50 flex items-center justify-between px-6 pt-3 pb-9 sm:hidden">
+      <div className="fixed bottom-0 left-0 w-screen h-auto bg-background-primary-default border-t border-border-secondary-default z-50 flex items-center justify-between px-6 pt-3 pb-9 lg:px-[var(--rail)] lg:pb-6">
         <Button
           onClick={handleContinue}
           value="primary"
           size="lg"
-          className="w-1/2"
+          className="w-1/2 lg:w-80"
           data-clarity-label="Continuar con el pago"
           disabled={isCheckoutDisabled}
         >
