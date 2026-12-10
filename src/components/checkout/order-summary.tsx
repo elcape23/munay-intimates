@@ -1,6 +1,7 @@
 "use client";
 
 import { ShopifyCart } from "@/lib/shopify";
+import { CASH_DISCOUNT } from "@/lib/constants";
 
 interface OrderSummaryProps {
   cart: ShopifyCart;
@@ -32,7 +33,7 @@ export default function OrderSummary({
       : parseFloat(cart.cost.totalAmount.amount) - subtotal;
   const showExtraDiscount =
     paymentMethod === "Efectivo" || paymentMethod === "Transferencia";
-  const paymentMethodDiscount = showExtraDiscount ? subtotal * 0.25 : 0;
+  const paymentMethodDiscount = showExtraDiscount ? subtotal * CASH_DISCOUNT : 0;
 
   const total = subtotal - paymentMethodDiscount + shipping;
   const formatPrice = (value: number) =>
