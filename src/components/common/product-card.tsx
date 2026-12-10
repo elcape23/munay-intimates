@@ -8,6 +8,7 @@ import { FavoriteButton } from "./favorite-button";
 import { COLOR_MAP, getColorStyle } from "@/lib/color-map";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn, formatProductTitle } from "@/lib/utils";
+import { CASH_DISCOUNT } from "@/lib/constants";
 
 export interface ProductCardProps {
   id: string;
@@ -88,6 +89,12 @@ export function ProductCard({
   const discountPercent = isOnSale
     ? Math.min(99, Math.round((1 - priceNum / compareNum) * 100))
     : 0;
+  // Precio en efectivo o transferencia: se calcula sobre el precio actual
+  // (ya rebajado si el producto está en oferta), no sobre el original
+  const cashPrice = Math.round(priceNum * (1 - CASH_DISCOUNT)).toLocaleString(
+    "es-AR",
+    { useGrouping: true, maximumFractionDigits: 0 }
+  );
 
   return (
     <div className="relative">
@@ -220,7 +227,18 @@ export function ProductCard({
                 <span className="body-01-medium text-text-primary-default">
                   ${price}
                 </span>
-              </div>{" "}
+              </div>
+              {/* Precio efectivo o transferencia */}
+              {priceNum > 0 && (
+                <div className="flex flex-col items-start gap-1">
+                  <span className="bg-background-fill-danger-default px-1 body-01-medium text-text-primary-invert">
+                    ${cashPrice}
+                  </span>
+                  <span className="body-02-regular text-text-danger-default">
+                    Efectivo o Transf.
+                  </span>
+                </div>
+              )}
             </>
           )}
         </div>
