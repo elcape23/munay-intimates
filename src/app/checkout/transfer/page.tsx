@@ -21,6 +21,7 @@ export default function CheckoutTransferPage() {
   const { cart, clearCart } = useCartStore();
   const createdRef = useRef(false);
   const [orderId, setOrderId] = useState<string | null>(null);
+  const [orderTotal, setOrderTotal] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -68,7 +69,7 @@ export default function CheckoutTransferPage() {
         if (deliveryDate) noteParts.push(`Fecha: ${deliveryDate}`);
         if (deliveryTime) noteParts.push(`Horario: ${deliveryTime}`);
         const note = noteParts.join(" - ");
-        const data = await fetchJson<{ id: string }>(
+        const data = await fetchJson<{ id: string; total: number | null }>(
           "/api/create-pending-orders",
           {
             method: "POST",
@@ -87,18 +88,18 @@ export default function CheckoutTransferPage() {
           }
         );
         setOrderId(data.id);
-        if (customer?.phone) {
-          const orderTotal =
-            parseFloat(cart.cost.totalAmount.amount) + (shippingCost ?? 0);
+        setOrderTotal(data.total);
+        const phone = customer.phone || shippingAddress?.phone;
+        if (phone) {
           void fetchJson("/api/send-whatsapp", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              phone: customer.phone,
+              phone,
               orderId: data.id,
               paymentMethod: "transferencia",
               name: customer.firstName,
-              orderTotal,
+              orderTotal: data.total ?? "a confirmar",
             }),
             endpointName: "POST /api/send-whatsapp",
           }).catch((error) => {
@@ -169,6 +170,15 @@ export default function CheckoutTransferPage() {
               <p className="body-01-regular text-text-secondary-default">
                 Número de orden: {orderId}
               </p>
+              <p className="body-01-semibold text-text-primary-default">
+                Total a transferir:{" "}
+                {orderTotal !== null
+                  ? new Intl.NumberFormat("es-AR", {
+                      style: "currency",
+                      currency: "ARS",
+                    }).format(orderTotal)
+                  : "a confirmar"}
+              </p>
             </div>
             <div className="body-01-regular text-text-primary-default space-y-1 my-4">
               <p className="body-01-regular text-text-primary-default underline">
@@ -180,7 +190,7 @@ export default function CheckoutTransferPage() {
                 Alias: munay.munay1
                 <br /> Nombre: Solana Manso
                 <br />
-                CUIT: 27-39977095-0
+                CUIT: 27-36583799-1
               </p>
             </div>
             <p className="body-01-regular text-text-primary-default">
@@ -199,13 +209,12 @@ export default function CheckoutTransferPage() {
       </div>
       <div className="mb-16 space-y-2">
         <Button
-          onClick={() => router.back()}
+          asChild
           variant="primary"
           size="lg"
           className="w-full"
-          data-clarity-label="Volver desde favoritos"
+          data-clarity-label="Compartir comprobante por WhatsApp"
         >
-          {" "}
           <a
             href={WHATSAPP_URL}
             target="_blank"

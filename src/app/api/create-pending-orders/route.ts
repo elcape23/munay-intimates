@@ -1,13 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
+import { CASH_DISCOUNT } from "@/lib/constants";
+import { getShippingPrice } from "@/lib/shipping-rates";
 
 /**
  * Flujo:
  * 1) Crea Draft Order en Shopify.
  * 2) (Opcional) Holds de inventario.
  * 3) Completa el draft (paymentPending: true) => genera Order.
- * 4) Consulta el total definitivo de la Order (fallback al total del cart si hiciera falta).
- * 5) Envía WhatsApp con plantilla NAMED "compra_por_transferencia" (es_AR).
- * 6) Devuelve { id: orderName, whatsapp?: { wamid, wa_id } }.
+ * 4) Consulta el total definitivo de la Order (con descuento y envío).
+ * 5) Devuelve { id: orderName, total }. El WhatsApp lo envía /api/send-whatsapp.
  */
 
 // ========================
@@ -15,106 +16,6 @@ import { NextRequest, NextResponse } from "next/server";
 // ========================
 
 const initialApiVersion = process.env.SHOPIFY_API_VERSION || "2025-04";
-const WHATSAPP_TOKEN = process.env.WHATSAPP_TOKEN;
-const WHATSAPP_PHONE_NUMBER_ID = process.env.WHATSAPP_PHONE_NUMBER_ID;
-
-/** Normaliza a E.164 (sin '+'); para AR fuerza 549 si faltara */
-function normalizeE164AR(raw?: string | null): string | null {
-  if (!raw) return null;
-  let n = String(raw).replace(/[^\d+]/g, "");
-  if (n.startsWith("+")) n = n.slice(1);
-  if (n.startsWith("54") && !n.startsWith("549")) n = "549" + n.slice(2);
-  return n || null;
-}
-
-/** Envía la plantilla compra_por_transferencia (header: customer_name; body: order_id, order_total) */
-async function sendOrderConfirmationWhatsApp(opts: {
-  toE164: string; // "549..."
-  customerName: string; // {{customer_name}}
-  orderId: string; // {{order_id}}
-  orderTotal: string; // {{order_total}}
-}): Promise<{ wamid?: string; wa_id?: string }> {
-  if (!WHATSAPP_TOKEN || !WHATSAPP_PHONE_NUMBER_ID) {
-    console.error("[WhatsApp] Missing envs:", {
-      hasToken: Boolean(WHATSAPP_TOKEN),
-      phoneId: WHATSAPP_PHONE_NUMBER_ID,
-    });
-    throw new Error("Missing WHATSAPP_TOKEN or WHATSAPP_PHONE_NUMBER_ID");
-  }
-
-  const url = `https://graph.facebook.com/v20.0/${WHATSAPP_PHONE_NUMBER_ID}/messages`;
-  const payload = {
-    messaging_product: "whatsapp",
-    to: opts.toE164,
-    type: "template",
-    template: {
-      name: "compra_por_transferencia",
-      language: { code: "es_AR" },
-      components: [
-        {
-          type: "header",
-          parameters: [
-            {
-              type: "text",
-              text: opts.customerName || "Cliente",
-              parameter_name: "customer_name",
-            },
-          ],
-        },
-        {
-          type: "body",
-          parameters: [
-            { type: "text", text: opts.orderId, parameter_name: "order_id" },
-            {
-              type: "text",
-              text: opts.orderTotal,
-              parameter_name: "order_total",
-            },
-          ],
-        },
-      ],
-    },
-  };
-
-  console.log("[WhatsApp] ▶️ Enviando con:", {
-    phoneId: WHATSAPP_PHONE_NUMBER_ID,
-    to: opts.toE164,
-    template: payload.template.name,
-    lang: payload.template.language.code,
-    bodyParams: payload.template.components.find((c) => c.type === "body")
-      ?.parameters,
-  });
-
-  const r = await fetch(url, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${WHATSAPP_TOKEN}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(payload),
-  });
-
-  const raw = await r.text();
-  console.log("[WhatsApp] ◀️ status:", r.status, "raw:", raw);
-
-  let data: any = {};
-  try {
-    data = JSON.parse(raw);
-  } catch {}
-
-  if (!r.ok) {
-    throw new Error(
-      data?.error?.error_user_msg ||
-        data?.error?.message ||
-        `WhatsApp send failed (${r.status})`
-    );
-  }
-
-  const wamid = data?.messages?.[0]?.id;
-  const wa_id = data?.contacts?.[0]?.wa_id;
-  console.log("[WhatsApp] ✅ OK:", wamid, data?.messages?.[0]?.message_status);
-  return { wamid, wa_id };
-}
 
 // ========================
 // Handler principal
@@ -269,11 +170,38 @@ export async function POST(req: NextRequest) {
     }
   }
 
+  // Si el checkout no pudo informar el costo de envío, se busca acá. Si tampoco
+  // aparece, la orden lo deja indicado en vez de figurar como envío gratis.
+  let finalShippingCost: number | null = shippingCost ?? null;
+  const destinationCountry =
+    finalShippingAddress?.countryCode ?? finalShippingAddress?.countryCodeV2;
+  if (shippingMethod && finalShippingCost === null && destinationCountry) {
+    try {
+      finalShippingCost = await getShippingPrice(
+        {
+          countryCode: destinationCountry,
+          provinceCode: finalShippingAddress?.provinceCode,
+        },
+        lineItems,
+        { storeDomain, adminToken, apiVersion }
+      );
+    } catch (e) {
+      console.error("[route.ts] ⚠️ Error obteniendo costo de envío:", e);
+    }
+  }
+
   const variablesDraftCreate = {
     input: {
       lineItems,
       note,
       tags,
+      // Esta ruta solo crea órdenes en efectivo o transferencia. El descuento se
+      // aplica sobre los productos; el envío no se descuenta.
+      appliedDiscount: {
+        title: `${CASH_DISCOUNT * 100}% OFF efectivo o transferencia`,
+        value: CASH_DISCOUNT * 100,
+        valueType: "PERCENTAGE",
+      },
       ...(customerId ? { customerId } : {}),
       ...(finalShippingAddress
         ? { shippingAddress: finalShippingAddress }
@@ -281,8 +209,11 @@ export async function POST(req: NextRequest) {
       ...(shippingMethod
         ? {
             shippingLine: {
-              title: shippingMethod,
-              price: shippingCost != null ? String(shippingCost) : "0",
+              title:
+                finalShippingCost !== null
+                  ? shippingMethod
+                  : `${shippingMethod} (costo a confirmar)`,
+              price: String(finalShippingCost ?? 0),
             },
           }
         : {}),
@@ -555,7 +486,7 @@ export async function POST(req: NextRequest) {
       console.warn("[route.ts] ⚠️ getOrder no OK:", orderRes.status);
     }
 
-    let orderTotal = "a confirmar";
+    let total: number | null = null;
     try {
       const orderJson = await orderRes.json();
       const money =
@@ -564,86 +495,14 @@ export async function POST(req: NextRequest) {
         null;
 
       if (money?.amount) {
-        const amountNum = Number(money.amount);
-        const currency = money.currencyCode || "ARS";
-        orderTotal = new Intl.NumberFormat("es-AR", {
-          style: "currency",
-          currency,
-        }).format(amountNum);
+        total = Number(money.amount);
       }
     } catch (e) {
       console.warn("[route.ts] ⚠️ No se pudo parsear getOrder:", e);
     }
 
-    // Fallback con cart si sigue “a confirmar”
-    if (orderTotal === "a confirmar") {
-      try {
-        const amount =
-          cart?.cost?.totalAmount?.amount ??
-          cart?.estimatedCost?.totalAmount?.amount ??
-          null;
-        const currency =
-          cart?.cost?.totalAmount?.currencyCode ??
-          cart?.estimatedCost?.totalAmount?.currencyCode ??
-          "ARS";
-        if (amount) {
-          orderTotal = new Intl.NumberFormat("es-AR", {
-            style: "currency",
-            currency,
-          }).format(Number(amount));
-        }
-      } catch {}
-    }
-
-    // ========================
-    // 9) Envío de WhatsApp (no bloqueante)
-    // ========================
-
-    const customerName =
-      (finalShippingAddress?.firstName || "") +
-        (finalShippingAddress?.lastName
-          ? ` ${finalShippingAddress.lastName}`
-          : "") || "Cliente";
-
-    const toE164 = normalizeE164AR(finalShippingAddress?.phone);
-    let whatsappResult: { wamid?: string; wa_id?: string } | undefined;
-
-    if (!toE164 || toE164.length < 12) {
-      console.warn("[WhatsApp] Teléfono inválido/corto, no se envía:", {
-        toE164,
-        raw: finalShippingAddress?.phone,
-      });
-    } else if (WHATSAPP_TOKEN && WHATSAPP_PHONE_NUMBER_ID) {
-      // Envío en background; si falla, no interrumpe la creación de la orden
-      sendOrderConfirmationWhatsApp({
-        toE164,
-        customerName, // header -> {{customer_name}}
-        orderId: orderName, // body 1 -> {{order_id}}
-        orderTotal, // body 2 -> {{order_total}} (definitivo/fallback)
-      })
-        .then((res) => {
-          whatsappResult = res;
-          console.log("[WhatsApp] 📌 wamid guardable:", res?.wamid);
-        })
-        .catch((e) =>
-          console.warn(
-            "[WhatsApp] envío no crítico, continúa el flujo:",
-            e?.message
-          )
-        );
-    } else {
-      console.warn(
-        "[WhatsApp] Omitido: faltan WHATSAPP_TOKEN/WHATSAPP_PHONE_NUMBER_ID o teléfono destino",
-        {
-          hasToken: Boolean(WHATSAPP_TOKEN),
-          phoneId: WHATSAPP_PHONE_NUMBER_ID,
-          toE164,
-        }
-      );
-    }
-
-    // 10) Respuesta final al cliente
-    return NextResponse.json({ id: orderName, whatsapp: whatsappResult });
+    // 9) Respuesta final al cliente
+    return NextResponse.json({ id: orderName, total });
   } catch (err: any) {
     console.error("[route.ts] 💥 Excepción:", err?.message);
     return NextResponse.json(

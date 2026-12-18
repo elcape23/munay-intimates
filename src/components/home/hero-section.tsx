@@ -56,6 +56,12 @@ const DEFAULT_SLIDES: HeroSlide[] = [
 const SLIDE_TRANSITION_SEC = 0.7;
 const INTRO_DELAY_MS = 4300;
 
+// En desktop los slides se apilan y avanzan de arriba hacia abajo; en mobile
+// siguen deslizándose hacia los costados
+const isVerticalSlider = () =>
+  typeof window !== "undefined" &&
+  window.matchMedia("(min-width: 1024px)").matches;
+
 interface HeroSectionProps {
   slides?: HeroSlide[];
   autoPlay?: boolean;
@@ -107,10 +113,11 @@ export function HeroSection({
     const slider = sliderRef.current;
 
     if (slider) {
-      slider.scrollTo({
-        left: index * slider.clientWidth,
-        behavior: "smooth",
-      });
+      slider.scrollTo(
+        isVerticalSlider()
+          ? { top: index * slider.clientHeight, behavior: "smooth" }
+          : { left: index * slider.clientWidth, behavior: "smooth" }
+      );
     }
 
     setCurrent(index);
@@ -185,7 +192,9 @@ export function HeroSection({
     if (!slider) return;
 
     const handleScroll = () => {
-      const index = Math.round(slider.scrollLeft / slider.clientWidth);
+      const index = isVerticalSlider()
+        ? Math.round(slider.scrollTop / slider.clientHeight)
+        : Math.round(slider.scrollLeft / slider.clientWidth);
       setCurrent(index);
     };
 
@@ -219,7 +228,9 @@ export function HeroSection({
       {/* Contenedor deslizante */}
       <div
         ref={sliderRef}
-        className="flex overflow-x-auto overflow-y-hidden scroll-smooth snap-x snap-mandatory no-scrollbar"
+        // Desktop: columna con scroll solo programático (overflow-hidden) para
+        // que la rueda del mouse siga desplazando la página
+        className="flex overflow-x-auto overflow-y-hidden scroll-smooth snap-x snap-mandatory no-scrollbar lg:h-screen lg:flex-col lg:overflow-hidden lg:snap-none"
       >
         {SLIDES.map((slide, idx) => {
           const slideLoaded = loaded[idx];
@@ -265,7 +276,7 @@ export function HeroSection({
               <div className="absolute inset-0 bg-black/10" />
               <div className="relative z-10 flex h-full flex-col justify-end text-left text-text-primary-invert">
                 {!slideLoaded && (
-                  <div className="mb-20">
+                  <div className="mb-20 lg:hidden">
                     <Skeleton className="mb-4 h-10 w-3/5 max-w-[320px]" />
                     <Skeleton className="h-8 w-32 max-w-[160px]" />
                   </div>
@@ -282,7 +293,9 @@ export function HeroSection({
                         ease: "easeOut",
                         delay: SLIDE_TRANSITION_SEC,
                       }}
-                      className="page-container mb-20 lg:mb-32"
+                      // En desktop el hero va sin título ni botón: el slide
+                      // entero sigue llevando a su colección al hacer clic
+                      className="page-container mb-20 lg:hidden"
                     >
                       <h2 className="text-[70px] heading-02-semibold leading-none mb-4">
                         {slide.title}
@@ -312,7 +325,7 @@ export function HeroSection({
       </div>
 
       {/* Indicadores */}
-      <div className="absolute bottom-6 left-1/2 z-20 flex -translate-x-1/2 space-x-2">
+      <div className="absolute bottom-6 left-1/2 z-20 flex -translate-x-1/2 space-x-2 lg:hidden">
         {!allLoaded
           ? SLIDES.map((_, idx) => (
               <Skeleton key={idx} className="h-2 w-2 rounded-full" />
