@@ -209,13 +209,12 @@ export default function CheckoutTransferPage() {
       </div>
       <div className="mb-16 space-y-2">
         <Button
-          onClick={() => router.back()}
+          asChild
           variant="primary"
           size="lg"
           className="w-full"
-          data-clarity-label="Volver desde favoritos"
+          data-clarity-label="Compartir comprobante por WhatsApp"
         >
-          {" "}
           <a
             href={WHATSAPP_URL}
             target="_blank"
