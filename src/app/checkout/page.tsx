@@ -68,8 +68,16 @@ export default function CheckoutOptionsPage() {
   }, [customerAccessToken]);
 
   useEffect(() => {
+    let cancelled = false;
     const fetchShipping = async () => {
-      if (!defaultAddress) return;
+      setShippingCost(null);
+      const lineItems = (cart?.lines.edges ?? [])
+        .filter(({ node }) => node.merchandise.quantityAvailable !== 0)
+        .map(({ node }) => ({
+          variantId: node.merchandise.id,
+          quantity: node.quantity,
+        }));
+      if (!defaultAddress || !lineItems.length) return;
       try {
         const json = await fetchJson<{ price: number | null }>(
           "/api/shipping-cost",
@@ -79,11 +87,12 @@ export default function CheckoutOptionsPage() {
             body: JSON.stringify({
               countryCode: defaultAddress.countryCode,
               provinceCode: defaultAddress.provinceCode,
+              lineItems,
             }),
             endpointName: "POST /api/shipping-cost",
           }
         );
-        if (typeof json.price === "number") {
+        if (!cancelled && typeof json.price === "number") {
           setShippingCost(json.price);
         }
       } catch (e) {
@@ -91,7 +100,10 @@ export default function CheckoutOptionsPage() {
       }
     };
     fetchShipping();
-  }, [defaultAddress]);
+    return () => {
+      cancelled = true;
+    };
+  }, [defaultAddress, cart]);
 
   const addressString = defaultAddress
     ? defaultAddress.formatted?.join(", ") ||

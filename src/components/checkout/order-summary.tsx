@@ -27,15 +27,11 @@ export default function OrderSummary({
   const subtotal = parseFloat(cart.cost.subtotalAmount.amount);
   const productDiscount = productTotal - subtotal;
 
-  const shipping =
-    shippingCost != null
-      ? shippingCost
-      : parseFloat(cart.cost.totalAmount.amount) - subtotal;
   const showExtraDiscount =
     paymentMethod === "Efectivo" || paymentMethod === "Transferencia";
   const paymentMethodDiscount = showExtraDiscount ? subtotal * CASH_DISCOUNT : 0;
 
-  const total = subtotal - paymentMethodDiscount + shipping;
+  const total = subtotal - paymentMethodDiscount + (shippingCost ?? 0);
   const formatPrice = (value: number) =>
     new Intl.NumberFormat("es-AR", {
       style: "currency",
@@ -54,7 +50,13 @@ export default function OrderSummary({
           </div>
           <div className="flex justify-between body-02-regular">
             <span>Envío</span>
-            <span>{shipping === 0 ? "Gratis" : formatPrice(shipping)}</span>
+            <span>
+              {shippingCost == null
+                ? "A confirmar"
+                : shippingCost === 0
+                  ? "Gratis"
+                  : formatPrice(shippingCost)}
+            </span>
           </div>
         </div>
       </div>
