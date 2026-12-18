@@ -190,7 +190,7 @@ export default function CheckoutTransferPage() {
                 Alias: munay.munay1
                 <br /> Nombre: Solana Manso
                 <br />
-                CUIT: 27-39977095-0
+                CUIT: 27-36583799-1
               </p>
             </div>
             <p className="body-01-regular text-text-primary-default">
