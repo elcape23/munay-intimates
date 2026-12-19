@@ -17,6 +17,28 @@ type ProductFormProps = {
   product: ShopifyProduct;
 };
 type ProductOption = ShopifyProduct["options"][number];
+
+const getVariantOptions = (
+  variant: ShopifyProductVariant,
+  options: ProductOption[]
+) => {
+  if (variant.selectedOptions?.length) return variant.selectedOptions;
+  const values = variant.title.split(" / ");
+  return options.map(({ name }, index) => ({
+    name,
+    value: values[index] ?? "",
+  }));
+};
+
+const matchesVariantOptions = (
+  variant: ShopifyProductVariant,
+  options: ProductOption[],
+  selection: Record<string, string>
+) =>
+  getVariantOptions(variant, options).every(
+    ({ name, value }) => selection[name] === value
+  );
+
 const formatSizeLabel = (value: string) => {
   const normalized = value
     .normalize("NFD")
@@ -101,13 +123,16 @@ export function ProductForm({ product }: ProductFormProps) {
     Record<string, string>
   >(() => {
     const defaults: Record<string, string> = {};
-    const variantValues = firstAvailableVariant?.title.split(" / ") || [];
-    productOptions.forEach((option, index) => {
-      if (variantValues[index]) {
-        defaults[option.name] = variantValues[index];
-      } else if (option.values[0]) {
-        defaults[option.name] = option.values[0];
-      }
+    const variantValues = new Map(
+      firstAvailableVariant
+        ? getVariantOptions(firstAvailableVariant, product.options).map(
+            ({ name, value }) => [name, value] as const
+          )
+        : []
+    );
+    productOptions.forEach((option) => {
+      const value = variantValues.get(option.name) || option.values[0];
+      if (value) defaults[option.name] = value;
     });
     return defaults;
   });
@@ -159,11 +184,9 @@ export function ProductForm({ product }: ProductFormProps) {
       return product.variants.edges[0].node;
     }
     return product.variants.edges.find(({ node }) =>
-      Object.entries(selectedOptions).every(([name, value]) =>
-        node.title.includes(value)
-      )
+      matchesVariantOptions(node, product.options, selectedOptions)
     )?.node;
-  }, [selectedOptions, product.variants]);
+  }, [selectedOptions, product.options, product.variants]);
   const selectedVariantId = selectedVariant?.id;
   const quantityAlreadyInCart = useMemo(() => {
     if (!cart || !selectedVariantId) return 0;
@@ -623,13 +646,7 @@ export function ProductForm({ product }: ProductFormProps) {
         continue;
       }
 
-      const optionsFromVariant =
-        variant.selectedOptions && variant.selectedOptions.length > 0
-          ? variant.selectedOptions
-          : product.options.map((option, index) => ({
-              name: option.name,
-              value: variant.title.split(" / ")[index] ?? "",
-            }));
+      const optionsFromVariant = getVariantOptions(variant, product.options);
 
       for (const selectedOption of optionsFromVariant) {
         const originalName = normalizedNameToOriginal.get(
@@ -680,13 +697,7 @@ export function ProductForm({ product }: ProductFormProps) {
         continue;
       }
 
-      const optionsFromVariant =
-        variant.selectedOptions && variant.selectedOptions.length > 0
-          ? variant.selectedOptions
-          : product.options.map((option, index) => ({
-              name: option.name,
-              value: variant.title.split(" / ")[index] ?? "",
-            }));
+      const optionsFromVariant = getVariantOptions(variant, product.options);
 
       const variantSizeValue = optionsFromVariant.find(
         (opt) => opt.name.toLowerCase() === sizeName

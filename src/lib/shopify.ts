@@ -1169,6 +1169,10 @@ export async function getProductByHandle(
               sku
               availableForSale
               quantityAvailable
+              selectedOptions {
+                name
+                value
+              }
               price {
                 amount
                 currencyCode
