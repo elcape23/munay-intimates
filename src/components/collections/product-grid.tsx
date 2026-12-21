@@ -53,6 +53,7 @@ type ProductGridProps = {
   handle?: string;
   /** Tags de todos los productos de la colección, para los chips de filtros */
   filterTags?: string[];
+  completeCollection?: boolean;
 };
 
 export function ProductGrid({
@@ -61,6 +62,7 @@ export function ProductGrid({
   pageInfo,
   handle,
   filterTags,
+  completeCollection = false,
 }: ProductGridProps) {
   const [items, setItems] = useState<ShopifyProduct[]>(() =>
     sortProductsByAvailability(products)
@@ -90,13 +92,16 @@ export function ProductGrid({
     if (!handle) return;
     const saved = collectionStore.get(handle);
     if (saved) {
-      setItems(sortProductsByAvailability(saved.items));
-      setPagination(saved.pageInfo);
+      // Conjuntos already has a complete, server-provided snapshot.
+      if (!completeCollection) {
+        setItems(sortProductsByAvailability(saved.items));
+        setPagination(saved.pageInfo);
+      }
       setTimeout(() => {
         window.scrollTo(0, saved.scrollY);
       }, 0);
     }
-  }, [handle]);
+  }, [handle, completeCollection]);
 
   // Save state on unmount
   useEffect(() => {
@@ -398,7 +403,7 @@ export function ProductGrid({
       const availableProducts = filtered.filter(
         (product) => product.availableForSale
       );
-      if (availableProducts.length > 0) {
+      if (!completeCollection && availableProducts.length > 0) {
         filtered = availableProducts;
       }
 
@@ -533,16 +538,19 @@ export function ProductGrid({
     minPrice,
     maxPrice,
     shouldDeferSoldOut,
+    completeCollection,
   ]);
 
   const visibleProductCount = filteredAndSortedProducts.length;
 
+  const eagerImageCount = completeCollection ? Math.min(4, visibleProductCount) : visibleProductCount;
+
   useEffect(() => {
     if (gridLoaded) return;
-    if (visibleProductCount === 0 || imagesLoaded >= visibleProductCount) {
+    if (imagesLoaded >= eagerImageCount) {
       setGridLoaded(true);
     }
-  }, [gridLoaded, imagesLoaded, visibleProductCount]);
+  }, [gridLoaded, imagesLoaded, eagerImageCount]);
 
   const activeFilterCount = activeFilters.length;
   const primaryGroupCount = Object.keys(primaryFilterGroup).length;
@@ -1019,7 +1027,7 @@ export function ProductGrid({
             desktopColumns === 2 ? "lg:grid-cols-2" : "lg:grid-cols-4"
           }`}
         >
-          {filteredAndSortedProducts.map((product) => (
+          {filteredAndSortedProducts.map((product, index) => (
             <div key={product.handle} className="h-full [&>div>a>div]:px-4">
               <ProductCard
                 key={product.handle}
@@ -1057,6 +1065,7 @@ export function ProductGrid({
                 })()}
                 availableForSale={product.availableForSale}
                 fill
+                priorityImage={!completeCollection || index < 4}
                 onImageLoad={() => setImagesLoaded((c) => c + 1)}
               />
             </div>

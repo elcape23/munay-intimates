@@ -24,6 +24,7 @@ export interface ProductCardProps {
   size?: "default" | "small";
   /** If true, image adapts to parent width */
   fill?: boolean;
+  priorityImage?: boolean;
   onImageLoad?: () => void;
   onClick?: () => void;
 }
@@ -48,6 +49,7 @@ export function ProductCard({
   colorVariants = [],
   size = "default",
   fill = false,
+  priorityImage = true,
   onImageLoad,
   onClick,
 }: ProductCardProps) {
@@ -123,7 +125,7 @@ export function ProductCard({
               sizes="(min-width:1024px) 25vw, (min-width:768px) 33vw, 50vw"
               ref={imageRef}
               className={imageClassName}
-              priority
+              priority={priorityImage}
               onLoad={handleImageLoaded}
               onError={handleImageLoaded}
             />
@@ -135,7 +137,7 @@ export function ProductCard({
               height={328}
               ref={imageRef}
               className={imageClassName}
-              priority
+              priority={priorityImage}
               onLoad={handleImageLoaded}
               onError={handleImageLoaded}
             />

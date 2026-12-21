@@ -1778,13 +1778,15 @@ export async function getNewestProductsFull(
 export async function getCollectionByHandle(
   handle: string,
   first: number = 16,
-  cursor?: string | null
+  cursor?: string | null,
+  variantLimit: number = 10
 ): Promise<ShopifyCollection | null> {
   const query = gql`
     query GetCollectionByHandle(
       $handle: String!
       $first: Int!
       $cursor: String
+      $variantLimit: Int!
     ) {
       collection(handle: $handle) {
         id
@@ -1855,7 +1857,7 @@ export async function getCollectionByHandle(
                 key
                 value
               }
-              variants(first: 10) {
+              variants(first: $variantLimit) {
                 edges {
                   node {
                     availableForSale
@@ -1893,7 +1895,7 @@ export async function getCollectionByHandle(
   try {
     const response = await shopifyFetch<GetCollectionByHandleResponse>({
       query,
-      variables: { handle, first, cursor },
+      variables: { handle, first, cursor, variantLimit },
     });
     return response.collection;
   } catch (error) {
