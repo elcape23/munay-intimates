@@ -10,6 +10,7 @@ import { Footer } from "@/components/common/footer";
 import { EmptyCollection } from "@/components/collections/empty-collection";
 import { sortProductsByAvailability } from "@/lib/product-helpers";
 import { slugify } from "@/lib/utils";
+import { collectCollectionPages } from "@/lib/collection-pages";
 
 export default async function CollectionPage({
   params,
@@ -27,9 +28,14 @@ export default async function CollectionPage({
     redirect(`/collections/${normalizedHandle}`);
   }
 
+  const completeCollection = normalizedHandle === "conjuntos";
   const [collection, filterTags] = await Promise.all([
-    getCollectionByHandle(normalizedHandle, 16),
-    getCollectionProductTags(normalizedHandle),
+    completeCollection
+      ? collectCollectionPages((cursor) =>
+          getCollectionByHandle(normalizedHandle, 24, cursor, 25)
+        )
+      : getCollectionByHandle(normalizedHandle, 16),
+    completeCollection ? undefined : getCollectionProductTags(normalizedHandle),
   ]);
   if (!collection) {
     notFound();
@@ -57,6 +63,7 @@ export default async function CollectionPage({
         pageInfo={pageInfo}
         handle={collection.handle}
         filterTags={filterTags}
+        completeCollection={completeCollection}
       />{" "}
       <Footer />
     </section>
