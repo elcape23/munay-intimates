@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { CASH_DISCOUNT } from "@/lib/constants";
-import { getShippingPrice } from "@/lib/shipping-rates";
+import { shippingDetails } from "@/lib/shipping-rates";
 
 /**
  * Flujo:
@@ -170,30 +170,13 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  // Si el checkout no pudo informar el costo de envío, se busca acá. Si tampoco
-  // aparece, la orden lo deja indicado en vez de figurar como envío gratis.
-  let finalShippingCost: number | null = shippingCost ?? null;
-  const destinationCountry =
-    finalShippingAddress?.countryCode ?? finalShippingAddress?.countryCodeV2;
-  if (shippingMethod && finalShippingCost === null && destinationCountry) {
-    try {
-      finalShippingCost = await getShippingPrice(
-        {
-          countryCode: destinationCountry,
-          provinceCode: finalShippingAddress?.provinceCode,
-        },
-        lineItems,
-        { storeDomain, adminToken, apiVersion }
-      );
-    } catch (e) {
-      console.error("[route.ts] ⚠️ Error obteniendo costo de envío:", e);
-    }
-  }
-
+  // Home delivery is coordinated separately. Ignore previously cached
+  // shipping prices or a price supplied by the client.
+  const { shippingToQuote, shippingLine } = shippingDetails(shippingMethod);
   const variablesDraftCreate = {
     input: {
       lineItems,
-      note,
+      note: shippingToQuote ? `${note} - Envío a cotizar (se abona aparte)` : note,
       tags,
       // Esta ruta solo crea órdenes en efectivo o transferencia. El descuento se
       // aplica sobre los productos; el envío no se descuenta.
@@ -206,17 +189,7 @@ export async function POST(req: NextRequest) {
       ...(finalShippingAddress
         ? { shippingAddress: finalShippingAddress }
         : {}),
-      ...(shippingMethod
-        ? {
-            shippingLine: {
-              title:
-                finalShippingCost !== null
-                  ? shippingMethod
-                  : `${shippingMethod} (costo a confirmar)`,
-              price: String(finalShippingCost ?? 0),
-            },
-          }
-        : {}),
+      shippingLine,
     },
   };
 
@@ -502,7 +475,7 @@ export async function POST(req: NextRequest) {
     }
 
     // 9) Respuesta final al cliente
-    return NextResponse.json({ id: orderName, total });
+    return NextResponse.json({ id: orderName, total, shippingToQuote });
   } catch (err: any) {
     console.error("[route.ts] 💥 Excepción:", err?.message);
     return NextResponse.json(

@@ -150,7 +150,6 @@ export default function CartPage() {
     );
   }
 
-  const SHIPPING_FLAT_RATE = 1500;
 
   const currency = cart.cost.subtotalAmount.currencyCode;
 
@@ -162,9 +161,7 @@ export default function CartPage() {
   const subtotal = availableLines.reduce((acc, { node }) => {
     return acc + parseFloat(node.cost.totalAmount.amount);
   }, 0);
-  const shipping = SHIPPING_FLAT_RATE;
   const total = subtotal;
-  const grandTotal = subtotal + shipping;
   const isCheckoutDisabled = availableLines.length === 0;
   const formatPrice = (value: number) =>
     new Intl.NumberFormat("es-AR", {
@@ -218,7 +215,7 @@ export default function CartPage() {
               </div>
               <div className="flex justify-between body-03-regular text-text-secondary-default mt-2">
                 <span>Envío</span>
-                <span>{formatPrice(shipping)}</span>
+                <span>A cotizar</span>
               </div>
               {/* Botón fijo "Continuar" según diseño */}
               <Button
@@ -229,7 +226,7 @@ export default function CartPage() {
                 disabled={isCheckoutDisabled}
               >
                 {" "}
-                Continuar - {formatPrice(grandTotal)}
+                Continuar - {formatPrice(subtotal)}
               </Button>
             </div>
           </div>
