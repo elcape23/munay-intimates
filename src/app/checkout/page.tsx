@@ -29,7 +29,7 @@ import {
 import { DeliveryDateModal } from "@/components/checkout/delivery-date-modal";
 import { AddressSelectionModal } from "@/components/checkout/address-selection-modal";
 import { trackClarityEvent } from "@/lib/clarity";
-import { fetchJson } from "@/lib/api-client";
+import { shippingDetails } from "@/lib/shipping-rates";
 
 export default function CheckoutOptionsPage() {
   const { cart, isLoading } = useCartStore();
@@ -41,7 +41,6 @@ export default function CheckoutOptionsPage() {
   );
   const [addresses, setAddresses] = useState<CustomerAddress[]>([]);
 
-  const [shippingCost, setShippingCost] = useState<number | null>(null);
   const [shippingMethod, setShippingMethod] =
     useState<string>("Envío a Domicilio");
   const [isAddressModalOpen, setIsAddressModalOpen] = useState(false);
@@ -67,43 +66,7 @@ export default function CheckoutOptionsPage() {
     fetchAddress();
   }, [customerAccessToken]);
 
-  useEffect(() => {
-    let cancelled = false;
-    const fetchShipping = async () => {
-      setShippingCost(null);
-      const lineItems = (cart?.lines.edges ?? [])
-        .filter(({ node }) => node.merchandise.quantityAvailable !== 0)
-        .map(({ node }) => ({
-          variantId: node.merchandise.id,
-          quantity: node.quantity,
-        }));
-      if (!defaultAddress || !lineItems.length) return;
-      try {
-        const json = await fetchJson<{ price: number | null }>(
-          "/api/shipping-cost",
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              countryCode: defaultAddress.countryCode,
-              provinceCode: defaultAddress.provinceCode,
-              lineItems,
-            }),
-            endpointName: "POST /api/shipping-cost",
-          }
-        );
-        if (!cancelled && typeof json.price === "number") {
-          setShippingCost(json.price);
-        }
-      } catch (e) {
-        console.error("[CheckoutOptions] Error fetching shipping cost", e);
-      }
-    };
-    fetchShipping();
-    return () => {
-      cancelled = true;
-    };
-  }, [defaultAddress, cart]);
+  const shippingCost = shippingDetails(shippingMethod).price;
 
   const addressString = defaultAddress
     ? defaultAddress.formatted?.join(", ") ||
@@ -141,7 +104,7 @@ export default function CheckoutOptionsPage() {
       shipping_method: shippingMethod,
     });
     if (typeof window !== "undefined") {
-      const cost = shippingMethod === "Retiro de Tienda" ? 0 : shippingCost;
+      const cost = shippingCost;
       sessionStorage.setItem("shippingMethod", shippingMethod);
       sessionStorage.setItem("shippingCost", cost != null ? String(cost) : "");
       sessionStorage.setItem("deliveryDate", deliveryDateLabel);
@@ -204,7 +167,7 @@ export default function CheckoutOptionsPage() {
   };
 
   const effectiveShippingCost =
-    shippingMethod === "Retiro de Tienda" ? 0 : shippingCost;
+    shippingCost;
 
   return (
     <section className="page-container pt-[55px] lg:pt-[140px] min-h-[calc(100vh-55px)] flex flex-col justify-between">

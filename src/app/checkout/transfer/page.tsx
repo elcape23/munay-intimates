@@ -21,6 +21,7 @@ export default function CheckoutTransferPage() {
   const { cart, clearCart } = useCartStore();
   const createdRef = useRef(false);
   const [orderId, setOrderId] = useState<string | null>(null);
+  const [shippingToQuote, setShippingToQuote] = useState(false);
   const [orderTotal, setOrderTotal] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -69,7 +70,7 @@ export default function CheckoutTransferPage() {
         if (deliveryDate) noteParts.push(`Fecha: ${deliveryDate}`);
         if (deliveryTime) noteParts.push(`Horario: ${deliveryTime}`);
         const note = noteParts.join(" - ");
-        const data = await fetchJson<{ id: string; total: number | null }>(
+        const data = await fetchJson<{ id: string; total: number | null; shippingToQuote?: boolean }>(
           "/api/create-pending-orders",
           {
             method: "POST",
@@ -88,6 +89,7 @@ export default function CheckoutTransferPage() {
           }
         );
         setOrderId(data.id);
+        setShippingToQuote(Boolean(data.shippingToQuote));
         setOrderTotal(data.total);
         const phone = customer.phone || shippingAddress?.phone;
         if (phone) {
@@ -99,7 +101,9 @@ export default function CheckoutTransferPage() {
               orderId: data.id,
               paymentMethod: "transferencia",
               name: customer.firstName,
-              orderTotal: data.total ?? "a confirmar",
+              orderTotal: data.shippingToQuote && data.total != null
+                ? `${new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS" }).format(data.total)} (envío a cotizar)`
+                : data.total ?? "a confirmar",
             }),
             endpointName: "POST /api/send-whatsapp",
           }).catch((error) => {
@@ -171,7 +175,7 @@ export default function CheckoutTransferPage() {
                 Número de orden: {orderId}
               </p>
               <p className="body-01-semibold text-text-primary-default">
-                Total a transferir:{" "}
+                {shippingToQuote ? "Total de prendas: " : "Total a transferir: "}
                 {orderTotal !== null
                   ? new Intl.NumberFormat("es-AR", {
                       style: "currency",
@@ -180,6 +184,7 @@ export default function CheckoutTransferPage() {
                   : "a confirmar"}
               </p>
             </div>
+            {shippingToQuote && <p>Envío a cotizar: el costo se coordina y se abona aparte.</p>}
             <div className="body-01-regular text-text-primary-default space-y-1 my-4">
               <p className="body-01-regular text-text-primary-default underline">
                 Datos para transferencia

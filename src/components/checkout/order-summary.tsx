@@ -52,9 +52,9 @@ export default function OrderSummary({
             <span>Envío</span>
             <span>
               {shippingCost == null
-                ? "A confirmar"
+                ? "A cotizar"
                 : shippingCost === 0
-                  ? "Gratis"
+                  ? "Sin cargo"
                   : formatPrice(shippingCost)}
             </span>
           </div>
@@ -76,7 +76,7 @@ export default function OrderSummary({
         </div>
       </div>
       <div className="flex justify-between body-01-bold pt-2">
-        <span>Total</span>
+        <span>{shippingCost == null ? "Total sin envío" : "Total"}</span>
         <span>{formatPrice(total)}</span>
       </div>
     </div>

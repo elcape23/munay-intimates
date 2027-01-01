@@ -21,6 +21,7 @@ export default function CheckoutCashPage() {
   const { cart, clearCart } = useCartStore();
   const createdRef = useRef(false);
   const [orderId, setOrderId] = useState<string | null>(null);
+  const [shippingToQuote, setShippingToQuote] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -68,7 +69,7 @@ export default function CheckoutCashPage() {
         if (deliveryDate) noteParts.push(`Fecha: ${deliveryDate}`);
         if (deliveryTime) noteParts.push(`Horario: ${deliveryTime}`);
         const note = noteParts.join(" - ");
-        const data = await fetchJson<{ id: string }>(
+        const data = await fetchJson<{ id: string; shippingToQuote?: boolean }>(
           "/api/create-pending-orders",
           {
             method: "POST",
@@ -87,6 +88,7 @@ export default function CheckoutCashPage() {
           }
         );
         setOrderId(data.id);
+        setShippingToQuote(Boolean(data.shippingToQuote));
         if (cart) {
           const items = cart.lines.edges.map(({ node }) => ({
             item_name: node.merchandise.product.title,
@@ -149,6 +151,7 @@ export default function CheckoutCashPage() {
             <p className="body-01-regular text-text-primary-default">
               Tu pedido quedó reservado con el Nro. {orderId}
             </p>
+            {shippingToQuote && <p>Envío a cotizar: el costo se coordina y se abona aparte.</p>}
             <p className="body-01-regular text-text-primary-default">
               Comunicate con nosotras para coordinar el pago de la orden.
             </p>
